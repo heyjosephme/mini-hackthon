@@ -69,20 +69,12 @@ export default class extends Controller {
     return `
       <div class="bg-gradient-to-br from-white to-purple-50 rounded-3xl shadow-xl p-6 hover:shadow-2xl transition-all hover:scale-105 relative overflow-hidden" id="bank-${bank.id}">
         <!-- Header -->
-        <div class="flex items-center justify-between mb-4">
-          <div>
-            <h3 class="text-2xl font-bold text-gray-900 flex items-center gap-2">
-              <span>${bank.icon}</span>
-              <span>${bank.name}</span>
-            </h3>
-            <p class="text-sm text-gray-500">Goal: ¥${bank.target.toLocaleString()}</p>
-          </div>
-          <button
-            data-action="click->piggy-banks#deleteBank"
-            data-id="${bank.id}"
-            class="text-gray-400 hover:text-red-500 text-2xl transition-all hover:scale-125">
-            🗑️
-          </button>
+        <div class="mb-4">
+          <h3 class="text-2xl font-bold text-gray-900 flex items-center gap-2">
+            <span>${bank.icon}</span>
+            <span>${bank.name}</span>
+          </h3>
+          <p class="text-sm text-gray-500">Goal: ¥${bank.target.toLocaleString()}</p>
         </div>
 
         <!-- Streak Display -->
@@ -98,7 +90,7 @@ export default class extends Controller {
               </div>
               <div class="text-center">
                 <div class="text-xs opacity-75">Best</div>
-                <div class="text-2xl font-bold">🏆 ${streak.longest}</div>
+                <div class="text-2xl font-bold">${streak.longest}</div>
               </div>
             </div>
           </div>
@@ -175,11 +167,16 @@ export default class extends Controller {
                     </feMerge>
                   </filter>
                 </defs>
-                <!-- Main Body Stroke -->
+                <!-- Solid Outline (Always Visible) -->
+                <path d="M155 62c0-12-9-22-19-22-3 0-6 1-9 3-3-9-12-16-25-16-9 0-17 5-22 12-12-3-25 0-34 9-16 16-19 41-19 59 0 22 9 41 28 47v12c0 5 4 9 9 9h19c5 0 9-4 9-9v-6h25v6c0 5 4 9 9 9h19c5 0 9-4 9-9v-12c22-3 34-25 34-50 0-16-6-28-16-38 6-3 9-9 9-16z"
+                      fill="rgba(139, 92, 246, 0.05)"
+                      stroke="rgba(139, 92, 246, 0.3)"
+                      stroke-width="3"/>
+                <!-- Glass Effect Overlay -->
                 <path d="M155 62c0-12-9-22-19-22-3 0-6 1-9 3-3-9-12-16-25-16-9 0-17 5-22 12-12-3-25 0-34 9-16 16-19 41-19 59 0 22 9 41 28 47v12c0 5 4 9 9 9h19c5 0 9-4 9-9v-6h25v6c0 5 4 9 9 9h19c5 0 9-4 9-9v-12c22-3 34-25 34-50 0-16-6-28-16-38 6-3 9-9 9-16z"
                       fill="url(#glass-gradient-${bank.id})"
-                      stroke="rgba(255,255,255,0.8)"
-                      stroke-width="2"
+                      stroke="rgba(255,255,255,0.5)"
+                      stroke-width="1"
                       style="mix-blend-mode: overlay"/>
                 <!-- Highlights/Reflections -->
                 <path d="M62 37c-6 6-12 19-12 37s6 31 19 37"
@@ -279,30 +276,14 @@ export default class extends Controller {
               `
             }).join('')}
 
-            <!-- Current Position Indicator -->
-            ${!isComplete ? `
-              <div class="absolute transform -translate-x-1/2 -translate-y-1/2 animate-bounce-slow"
-                   style="left: ${progress}%; top: 60px;">
-                <div class="text-4xl filter drop-shadow-lg">
-                  ${bank.icon}
-                </div>
-              </div>
-            ` : ''}
           </div>
 
-          <!-- Progress Stats -->
-          <div class="mt-6 grid grid-cols-3 gap-2 text-center">
-            <div class="bg-purple-50 rounded-lg p-2">
-              <div class="text-xs text-purple-600 font-semibold">Current</div>
-              <div class="text-lg font-bold text-purple-900">¥${bank.current.toLocaleString()}</div>
-            </div>
-            <div class="bg-pink-50 rounded-lg p-2">
-              <div class="text-xs text-pink-600 font-semibold">Progress</div>
-              <div class="text-lg font-bold text-pink-900">${Math.round(progress)}%</div>
-            </div>
-            <div class="bg-green-50 rounded-lg p-2">
-              <div class="text-xs text-green-600 font-semibold">Target</div>
-              <div class="text-lg font-bold text-green-900">¥${bank.target.toLocaleString()}</div>
+          <!-- Today's Savings -->
+          <div class="mt-6 text-center">
+            <div class="inline-flex items-center gap-2 bg-gradient-to-r from-purple-50 to-pink-50 border-2 border-purple-200 rounded-full px-4 py-2">
+              <span class="text-sm text-gray-600">Saved today:</span>
+              <span class="text-lg font-bold text-purple-600">¥${this.getTodaysSavings(bank).toLocaleString()}</span>
+              <span class="text-sm text-gray-500">/ ¥${bank.target.toLocaleString()} target</span>
             </div>
           </div>
         </div>
@@ -447,6 +428,20 @@ export default class extends Controller {
     longestStreak = Math.max(longestStreak, tempStreak)
 
     return { current: currentStreak, longest: longestStreak }
+  }
+
+  getTodaysSavings(bank) {
+    if (!bank.transactions || bank.transactions.length === 0) {
+      return 0
+    }
+
+    const today = new Date().toDateString()
+    const todaysTransactions = bank.transactions.filter(tx => {
+      const txDate = new Date(tx.timestamp).toDateString()
+      return txDate === today
+    })
+
+    return todaysTransactions.reduce((sum, tx) => sum + tx.amount, 0)
   }
 
   showAddMoneyModal(event) {
@@ -647,17 +642,6 @@ export default class extends Controller {
       setTimeout(() => {
         bankCard.classList.remove('animate-shake')
       }, 500)
-    }
-  }
-
-  deleteBank(event) {
-    const id = parseInt(event.currentTarget.dataset.id)
-    const bank = this.banks.find(b => b.id === id)
-
-    if (bank && confirm(`Delete "${bank.name}" piggy bank?`)) {
-      this.banks = this.banks.filter(b => b.id !== id)
-      this.saveBanks()
-      this.render()
     }
   }
 
