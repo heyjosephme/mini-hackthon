@@ -1,0 +1,137 @@
+<div class="min-h-screen bg-gradient-to-br from-purple-50 to-blue-50">
+  <!-- Navigation -->
+  <nav class="bg-white shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+      <div class="flex justify-between items-center">
+        <a href="/" class="text-2xl font-bold text-purple-600">MoneyWise Kids</a>
+        <a href="/" class="text-gray-600 hover:text-purple-600">← Back to Home</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <div class="text-center mb-12">
+      <h1 class="text-4xl font-extrabold text-gray-900 mb-4">Savings Goal Calculator</h1>
+      <p class="text-xl text-gray-600">Plan your savings to reach your dream goal!</p>
+    </div>
+
+    <div class="bg-white rounded-2xl shadow-xl p-8" data-controller="calculator">
+      <!-- Product Selection -->
+      <div class="mb-8">
+        <label class="block text-sm font-semibold text-gray-700 mb-3">What do you want to save for?</label>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
+          <button data-action="click->calculator#selectProduct" data-product="Bicycle" data-price="30000" class="p-4 border-2 border-gray-200 rounded-lg hover:border-purple-500 hover:bg-purple-50 transition">
+            <div class="text-3xl mb-2">🚲</div>
+            <div class="font-semibold text-sm">Bicycle</div>
+            <div class="text-xs text-gray-500">¥30,000</div>
+          </button>
+          <button data-action="click->calculator#selectProduct" data-product="Laptop" data-price="80000" class="p-4 border-2 border-gray-200 rounded-lg hover:border-purple-500 hover:bg-purple-50 transition">
+            <div class="text-3xl mb-2">💻</div>
+            <div class="font-semibold text-sm">Laptop</div>
+            <div class="text-xs text-gray-500">¥80,000</div>
+          </button>
+          <button data-action="click->calculator#selectProduct" data-product="Game Console" data-price="40000" class="p-4 border-2 border-gray-200 rounded-lg hover:border-purple-500 hover:bg-purple-50 transition">
+            <div class="text-3xl mb-2">🎮</div>
+            <div class="font-semibold text-sm">Game Console</div>
+            <div class="text-xs text-gray-500">¥40,000</div>
+          </button>
+          <button data-action="click->calculator#selectProduct" data-product="Camera" data-price="60000" class="p-4 border-2 border-gray-200 rounded-lg hover:border-purple-500 hover:bg-purple-50 transition">
+            <div class="text-3xl mb-2">📷</div>
+            <div class="font-semibold text-sm">Camera</div>
+            <div class="text-xs text-gray-500">¥60,000</div>
+          </button>
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-2">Or enter custom amount (¥)</label>
+          <input
+            type="number"
+            data-calculator-target="targetAmount"
+            data-action="input->calculator#calculate"
+            placeholder="Enter amount in JPY"
+            class="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:border-purple-500 focus:outline-none text-lg"
+          >
+        </div>
+      </div>
+
+      <!-- Mode Selection -->
+      <div class="mb-8">
+        <div class="flex gap-2 mb-6">
+          <button
+            data-action="click->calculator#switchMode"
+            data-mode="deadline"
+            data-calculator-target="deadlineTab"
+            class="flex-1 py-3 px-4 rounded-lg font-semibold bg-purple-600 text-white">
+            I have a deadline
+          </button>
+          <button
+            data-action="click->calculator#switchMode"
+            data-mode="savings"
+            data-calculator-target="savingsTab"
+            class="flex-1 py-3 px-4 rounded-lg font-semibold bg-gray-200 text-gray-700">
+            I can save this much
+          </button>
+        </div>
+
+        <!-- Mode A: Deadline Input -->
+        <div data-calculator-target="deadlineMode">
+          <label class="block text-sm font-medium text-gray-700 mb-2">How many days do you have?</label>
+          <input
+            type="number"
+            data-calculator-target="days"
+            data-action="input->calculator#calculate"
+            placeholder="e.g., 30 days"
+            class="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:border-purple-500 focus:outline-none text-lg"
+          >
+        </div>
+
+        <!-- Mode B: Savings Input -->
+        <div data-calculator-target="savingsMode" class="hidden">
+          <label class="block text-sm font-medium text-gray-700 mb-2">How much can you save per day? (¥)</label>
+          <input
+            type="number"
+            data-calculator-target="dailySavings"
+            data-action="input->calculator#calculate"
+            placeholder="e.g., 2000"
+            class="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:border-purple-500 focus:outline-none text-lg"
+          >
+        </div>
+      </div>
+
+      <!-- Results -->
+      <div data-calculator-target="results" class="hidden">
+        <div class="bg-gradient-to-r from-purple-100 to-blue-100 rounded-xl p-8 mb-6">
+          <div class="text-center">
+            <div class="text-sm font-semibold text-purple-700 mb-2">YOUR PLAN</div>
+            <div data-calculator-target="resultText" class="text-3xl font-extrabold text-gray-900 mb-4"></div>
+            <div data-calculator-target="productName" class="text-lg text-gray-700"></div>
+          </div>
+        </div>
+
+        <!-- Progress Visualization -->
+        <div class="mb-6">
+          <div class="flex justify-between text-sm text-gray-600 mb-2">
+            <span>Start</span>
+            <span data-calculator-target="progressLabel"></span>
+            <span>Goal!</span>
+          </div>
+          <div class="w-full bg-gray-200 rounded-full h-6 overflow-hidden">
+            <div data-calculator-target="progressBar" class="bg-gradient-to-r from-purple-500 to-blue-500 h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- Educational Tip -->
+        <div class="bg-yellow-50 border-2 border-yellow-200 rounded-lg p-4">
+          <div class="flex items-start">
+            <div class="text-2xl mr-3">💡</div>
+            <div>
+              <div class="font-semibold text-yellow-900 mb-1">Money Tip!</div>
+              <div data-calculator-target="tip" class="text-sm text-yellow-800"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
