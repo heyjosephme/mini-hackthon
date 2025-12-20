@@ -54,8 +54,17 @@ export default class extends Controller {
     const isComplete = progress >= 100
     const fillHeight = progress
 
+    // Calculate milestone completion
+    const milestones = [
+      { percent: 0, label: 'Start', icon: '🚀', color: 'purple' },
+      { percent: 25, label: '25%', icon: '⭐', color: 'blue' },
+      { percent: 50, label: 'Halfway!', icon: '🎯', color: 'yellow' },
+      { percent: 75, label: '75%', icon: '🔥', color: 'orange' },
+      { percent: 100, label: 'Goal!', icon: '🏆', color: 'green' }
+    ]
+
     return `
-      <div class="bg-gradient-to-br from-white to-purple-50 rounded-3xl shadow-xl p-6 hover:shadow-2xl transition-all hover:scale-105" id="bank-${bank.id}">
+      <div class="bg-gradient-to-br from-white to-purple-50 rounded-3xl shadow-xl p-6 hover:shadow-2xl transition-all hover:scale-105 relative overflow-hidden" id="bank-${bank.id}">
         <!-- Header -->
         <div class="flex items-center justify-between mb-4">
           <div>
@@ -127,13 +136,101 @@ export default class extends Controller {
           </div>
         </div>
 
-        <!-- Amount Display -->
-        <div class="text-center mb-4">
-          <div class="text-3xl font-bold ${isComplete ? 'text-green-600' : 'text-purple-600'} mb-1">
-            ¥${bank.current.toLocaleString()}
+        <!-- Journey Roadmap -->
+        <div class="mb-6 bg-white rounded-2xl p-6 shadow-inner">
+          <div class="text-center mb-4">
+            <div class="text-lg font-bold text-gray-700">Savings Journey</div>
+            <div class="text-sm text-gray-500">
+              ¥${bank.current.toLocaleString()} of ¥${bank.target.toLocaleString()}
+            </div>
           </div>
-          <div class="text-sm text-gray-500">
-            ${isComplete ? 'Goal Reached! 🎉' : `¥${(bank.target - bank.current).toLocaleString()} to go`}
+
+          <!-- Milestone Path -->
+          <div class="relative" style="height: 120px;">
+            <!-- Background Path -->
+            <svg class="absolute inset-0 w-full h-full" viewBox="0 0 400 120" preserveAspectRatio="none">
+              <path d="M 20 60 Q 100 20, 200 60 T 380 60"
+                    stroke="#E5E7EB"
+                    stroke-width="8"
+                    fill="none"
+                    stroke-linecap="round"/>
+              <!-- Animated Progress Path -->
+              <path d="M 20 60 Q 100 20, 200 60 T 380 60"
+                    stroke="url(#gradient-${bank.id})"
+                    stroke-width="8"
+                    fill="none"
+                    stroke-linecap="round"
+                    stroke-dasharray="1000"
+                    stroke-dashoffset="${1000 - (progress * 10)}"
+                    class="transition-all duration-1000"
+                    style="filter: drop-shadow(0 0 8px rgba(147, 51, 234, 0.5))"/>
+              <defs>
+                <linearGradient id="gradient-${bank.id}" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" style="stop-color:#8B5CF6"/>
+                  <stop offset="50%" style="stop-color:#EC4899"/>
+                  <stop offset="100%" style="stop-color:#10B981"/>
+                </linearGradient>
+              </defs>
+            </svg>
+
+            <!-- Milestones -->
+            ${milestones.map((milestone, index) => {
+              const achieved = progress >= milestone.percent
+              const xPos = 20 + (index * 90)
+              const yPos = index % 2 === 0 ? 60 : 40
+
+              return `
+                <div class="absolute transform -translate-x-1/2 -translate-y-1/2 ${achieved ? 'animate-milestone-pop' : ''}"
+                     style="left: ${(index * 25)}%; top: ${yPos}px;">
+                  <div class="relative">
+                    <!-- Milestone Circle -->
+                    <div class="w-12 h-12 rounded-full ${achieved ? 'bg-gradient-to-br from-purple-500 to-pink-500 scale-110' : 'bg-gray-300'}
+                                border-4 border-white shadow-lg flex items-center justify-center
+                                transition-all duration-500 ${achieved ? 'animate-pulse-slow' : ''}">
+                      <span class="text-2xl">${achieved ? milestone.icon : '🔒'}</span>
+                    </div>
+                    <!-- Milestone Label -->
+                    <div class="absolute top-full mt-2 left-1/2 transform -translate-x-1/2 whitespace-nowrap">
+                      <div class="text-xs font-bold ${achieved ? 'text-purple-600' : 'text-gray-400'}">
+                        ${milestone.label}
+                      </div>
+                    </div>
+                    <!-- Achievement Badge -->
+                    ${achieved && milestone.percent > 0 ? `
+                      <div class="absolute -top-2 -right-2 w-6 h-6 bg-yellow-400 rounded-full border-2 border-white flex items-center justify-center animate-bounce">
+                        <span class="text-xs">✓</span>
+                      </div>
+                    ` : ''}
+                  </div>
+                </div>
+              `
+            }).join('')}
+
+            <!-- Current Position Indicator -->
+            ${!isComplete ? `
+              <div class="absolute transform -translate-x-1/2 -translate-y-1/2 animate-bounce-slow"
+                   style="left: ${progress}%; top: 60px;">
+                <div class="text-4xl filter drop-shadow-lg">
+                  ${bank.icon}
+                </div>
+              </div>
+            ` : ''}
+          </div>
+
+          <!-- Progress Stats -->
+          <div class="mt-6 grid grid-cols-3 gap-2 text-center">
+            <div class="bg-purple-50 rounded-lg p-2">
+              <div class="text-xs text-purple-600 font-semibold">Current</div>
+              <div class="text-lg font-bold text-purple-900">¥${bank.current.toLocaleString()}</div>
+            </div>
+            <div class="bg-pink-50 rounded-lg p-2">
+              <div class="text-xs text-pink-600 font-semibold">Progress</div>
+              <div class="text-lg font-bold text-pink-900">${Math.round(progress)}%</div>
+            </div>
+            <div class="bg-green-50 rounded-lg p-2">
+              <div class="text-xs text-green-600 font-semibold">Target</div>
+              <div class="text-lg font-bold text-green-900">¥${bank.target.toLocaleString()}</div>
+            </div>
           </div>
         </div>
 
@@ -259,7 +356,10 @@ export default class extends Controller {
     const bank = this.banks.find(b => b.id === this.currentBankId)
     if (bank) {
       const oldAmount = bank.current
+      const oldProgress = Math.min(100, (oldAmount / bank.target) * 100)
       bank.current = Math.min(bank.current + amount, bank.target)
+      const newProgress = Math.min(100, (bank.current / bank.target) * 100)
+
       this.saveBanks()
       this.hideAddMoneyModal()
 
@@ -271,11 +371,66 @@ export default class extends Controller {
         // Re-render to update fill level
         this.render()
 
+        // Check for milestone achievements
+        const milestones = [25, 50, 75, 100]
+        milestones.forEach(milestone => {
+          if (oldProgress < milestone && newProgress >= milestone) {
+            setTimeout(() => this.celebrateMilestone(this.currentBankId, milestone), 300)
+          }
+        })
+
         // Show celebration if goal reached
         if (bank.current >= bank.target && oldAmount < bank.target) {
           setTimeout(() => this.showCelebration(bank), 500)
         }
       })
+    }
+  }
+
+  celebrateMilestone(bankId, milestone) {
+    const bankCard = document.getElementById(`bank-${bankId}`)
+    if (!bankCard) return
+
+    // Trigger confetti
+    this.createConfetti(bankCard)
+
+    // Show milestone notification
+    const messages = {
+      25: "Great start! 🎉",
+      50: "Halfway there! 🎯",
+      75: "Almost there! 🔥",
+      100: "Goal reached! 🏆"
+    }
+
+    const notification = document.createElement('div')
+    notification.className = 'fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-gradient-to-r from-purple-500 to-pink-500 text-white px-8 py-6 rounded-2xl shadow-2xl z-50 text-2xl font-bold animate-milestone-pop'
+    notification.textContent = messages[milestone] || "Milestone reached!"
+    document.body.appendChild(notification)
+
+    setTimeout(() => {
+      notification.remove()
+    }, 2000)
+  }
+
+  createConfetti(container) {
+    const colors = ['#8B5CF6', '#EC4899', '#F59E0B', '#10B981', '#3B82F6', '#EF4444']
+    const shapes = ['🎉', '⭐', '💫', '✨', '🎊', '🌟']
+
+    for (let i = 0; i < 30; i++) {
+      setTimeout(() => {
+        const confetti = document.createElement('div')
+        confetti.className = 'absolute text-2xl animate-confetti pointer-events-none'
+        confetti.textContent = shapes[Math.floor(Math.random() * shapes.length)]
+        confetti.style.left = `${Math.random() * 100}%`
+        confetti.style.top = '-50px'
+        confetti.style.animationDelay = `${Math.random() * 0.5}s`
+        confetti.style.animationDuration = `${2 + Math.random() * 2}s`
+        confetti.style.zIndex = '1000'
+
+        container.appendChild(confetti)
+
+        setTimeout(() => confetti.remove(), 4000)
+      }, i * 50)
     }
   }
 
