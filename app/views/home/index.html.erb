@@ -19,7 +19,9 @@
   <!-- Hero Section -->
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
     <div class="text-center">
-      <%= image_tag "logo.png", alt: "DRIP", class: "h-32 mx-auto mb-8" %>
+      <div class="mb-8 relative">
+        <%= image_tag "piggy.svg", alt: "DRIP Piggy", class: "w-64 h-64 md:w-80 md:h-80 object-contain mx-auto drop-shadow-2xl animate-bounce", style: "animation-duration: 3s;" %>
+      </div>
       <h2 class="text-5xl font-extrabold text-gray-900 sm:text-6xl mb-6">
         Feed Your Piggy,<br>
         <span class="bg-gradient-to-r from-yellow-400 via-pink-500 to-purple-600 bg-clip-text text-transparent">Get What You Want!</span>
@@ -34,12 +36,9 @@
           <span class="word-rotate absolute left-0 top-0 w-full text-center bg-gradient-to-r from-pink-600 to-purple-600 bg-clip-text text-transparent font-bold text-3xl" style="animation-delay: 12s;">dream</span>
         </span>
       </p>
-      <div class="mt-10 flex gap-4 justify-center">
-        <a href="/piggy_banks" class="bg-gradient-to-r from-purple-500 to-pink-500 text-white px-8 py-4 rounded-full text-xl font-bold hover:from-purple-600 hover:to-pink-600 inline-block shadow-2xl transform hover:scale-105 transition-all">
+      <div class="mt-10">
+        <a href="/piggy_banks" class="bg-gradient-to-r from-purple-500 to-pink-500 text-white px-12 py-5 rounded-full text-2xl font-bold hover:from-purple-600 hover:to-pink-600 inline-block shadow-2xl transform hover:scale-105 transition-all">
           Start Piggy! 🐷
-        </a>
-        <a href="/calculator" class="bg-white text-purple-600 px-8 py-4 rounded-full text-xl font-bold hover:bg-gray-50 inline-block shadow-xl border-2 border-purple-500 transform hover:scale-105 transition-all">
-          Try Calculator 📊
         </a>
       </div>
     </div>
@@ -49,25 +48,25 @@
       <div class="bg-white p-6 rounded-2xl shadow-xl hover:shadow-2xl transition-all transform hover:scale-105">
         <div class="text-5xl mb-3 text-center">🐷</div>
         <h3 class="text-lg font-bold text-gray-900 mb-2 text-center">Glass Piggy Banks</h3>
-        <p class="text-gray-600 text-sm text-center">Watch your money fill up like magic!</p>
+        <p class="text-gray-600 text-sm text-center">Watch your dream fill up like magic.</p>
       </div>
 
       <div class="bg-white p-6 rounded-2xl shadow-xl hover:shadow-2xl transition-all transform hover:scale-105">
         <div class="text-5xl mb-3 text-center">🔥</div>
         <h3 class="text-lg font-bold text-gray-900 mb-2 text-center">Daily Streaks</h3>
-        <p class="text-gray-600 text-sm text-center">Save every day to keep your streak alive!</p>
+        <p class="text-gray-600 text-sm text-center">Save daily to keep your streak.</p>
       </div>
 
       <div class="bg-white p-6 rounded-2xl shadow-xl hover:shadow-2xl transition-all transform hover:scale-105">
         <div class="text-5xl mb-3 text-center">📱</div>
         <h3 class="text-lg font-bold text-gray-900 mb-2 text-center">Share with Family</h3>
-        <p class="text-gray-600 text-sm text-center">Get money from parents with QR codes!</p>
+        <p class="text-gray-600 text-sm text-center">Get money from fam with QR codes.</p>
       </div>
 
       <div class="bg-white p-6 rounded-2xl shadow-xl hover:shadow-2xl transition-all transform hover:scale-105">
         <div class="text-5xl mb-3 text-center">🧮</div>
         <h3 class="text-lg font-bold text-gray-900 mb-2 text-center">Smart Calculator</h3>
-        <p class="text-gray-600 text-sm text-center">Find out how long until you can buy it!</p>
+        <p class="text-gray-600 text-sm text-center">Find out when your dream is here.</p>
       </div>
     </div>
   </div>

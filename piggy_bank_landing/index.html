@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MoneyWise Kids</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            purple: '#8B5CF6',
+                            blue: '#3B82F6',
+                            green: '#10B981',
+                            yellow: '#F59E0B'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Fredoka', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .blob {
+            position: absolute;
+            filter: blur(40px);
+            z-index: -1;
+            opacity: 0.5;
+            animation: move 10s infinite alternate;
+        }
+        @keyframes move {
+            from { transform: translate(0, 0) scale(1); }
+            to { transform: translate(20px, -20px) scale(1.1); }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen flex flex-col font-sans overflow-hidden relative">
+
+    <!-- Decorative Blobs -->
+    <div class="blob bg-brand-blue/30 w-96 h-96 rounded-full -top-20 -left-20"></div>
+    <div class="blob bg-brand-purple/30 w-80 h-80 rounded-full bottom-0 right-0"></div>
+    <div class="blob bg-brand-green/20 w-64 h-64 rounded-full top-1/3 right-10"></div>
+
+    <!-- Main Content -->
+    <main class="flex-grow flex flex-col items-center justify-center p-6 text-center relative z-10">
+        
+        <!-- Icon -->
+        <div class="mb-8 relative group">
+            <div class="absolute inset-0 bg-brand-purple/20 blur-3xl rounded-full transform scale-75 group-hover:scale-110 transition-transform duration-500"></div>
+            <img src="piggy.svg" 
+                 alt="MoneyWise Piggy" 
+                 class="relative w-64 h-64 md:w-80 md:h-80 object-contain mx-auto drop-shadow-2xl animate-bounce" 
+                 style="animation-duration: 3s;">
+        </div>
+
+        <!-- Heading -->
+        <h1 class="text-5xl md:text-7xl font-bold text-slate-800 mb-4 tracking-tight">
+            MoneyWise <span class="text-brand-purple">Kids</span>
+        </h1>
+
+        <!-- Tagline -->
+        <p class="text-xl md:text-2xl text-slate-600 mb-12 max-w-lg leading-relaxed">
+            Learn Money Skills That Last a Lifetime
+        </p>
+
+        <!-- CTA Button -->
+        <a href="piggy_banks/index.html" 
+           class="group relative inline-flex items-center justify-center px-8 py-4 text-2xl font-bold text-white transition-all duration-200 bg-brand-blue rounded-full hover:bg-brand-purple hover:scale-105 hover:shadow-xl focus:outline-none focus:ring-4 focus:ring-brand-blue/30">
+            <span>Let's Go!</span>
+            <span class="ml-2 group-hover:translate-x-1 transition-transform">🚀</span>
+            
+            <!-- Button Glow Effect -->
+            <div class="absolute inset-0 rounded-full ring-4 ring-white/20 group-hover:ring-white/40 transition-all"></div>
+        </a>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="p-6 text-center text-slate-400 text-sm">
+        <p>© 2025 MoneyWise Kids. Start saving today!</p>
+    </footer>
+
+</body>
+</html>

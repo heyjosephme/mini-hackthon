@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Piggy Bank Savings Tracker</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#0066FF',
+                        secondary: '#4D94FF',
+                        accent: '#34C759',
+                        danger: '#FF3B30',
+                        bg: '#F5F5F7',
+                        text: '#1D1D1F'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-bg text-text min-h-screen flex items-center justify-center p-4 font-sans selection:bg-primary/20">
+
+    <main class="w-full max-w-4xl grid md:grid-cols-2 gap-8 items-center">
+        
+        <!-- Piggy Bank Visualization Section -->
+        <div class="relative flex flex-col items-center justify-center h-[500px] w-full">
+            
+            <!-- The Glass Piggy Bank Container -->
+            <div class="piggy-wrapper relative w-[320px] h-[320px]">
+                <!-- Liquid Fill Container (Masked by Pig Shape) -->
+                <div class="piggy-mask w-full h-full relative overflow-hidden">
+                    <!-- Pouring Stream -->
+                    <div id="stream" class="absolute top-0 left-1/2 -translate-x-1/2 w-4 bg-blue-400 opacity-0 transition-opacity duration-300 z-10" style="height: 100%;"></div>
+
+                    <!-- The Liquid -->
+                    <div id="liquid" class="liquid absolute bottom-0 left-0 w-full bg-gradient-to-t from-primary to-secondary transition-all duration-1000 ease-in-out" style="height: 0%;">
+                        <div class="wave"></div>
+                        <!-- Coins Container -->
+                        <div id="coins-container" class="absolute inset-0 overflow-hidden pointer-events-none"></div>
+                    </div>
+                </div>
+
+                <!-- Glass Overlay (Reflections and Outline) -->
+                <div class="piggy-glass absolute inset-0 pointer-events-none z-10">
+                    <svg viewBox="0 0 320 320" class="w-full h-full drop-shadow-xl">
+                        <defs>
+                            <linearGradient id="glass-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" style="stop-color:white;stop-opacity:0.6" />
+                                <stop offset="50%" style="stop-color:white;stop-opacity:0.1" />
+                                <stop offset="100%" style="stop-color:white;stop-opacity:0.4" />
+                            </linearGradient>
+                            <filter id="glow">
+                                <feGaussianBlur stdDeviation="2.5" result="coloredBlur"/>
+                                <feMerge>
+                                    <feMergeNode in="coloredBlur"/>
+                                    <feMergeNode in="SourceGraphic"/>
+                                </feMerge>
+                            </filter>
+                        </defs>
+                        <!-- Main Body Stroke -->
+                        <path d="M250 100c0-20-15-35-30-35-5 0-10 2-15 5-5-15-20-25-40-25-15 0-28 8-35 20-20-5-40 0-55 15-25 25-30 65-30 95 0 35 15 65 45 75v20c0 8 7 15 15 15h30c8 0 15-7 15-15v-10h40v10c0 8 7 15 15 15h30c8 0 15-7 15-15v-20c35-5 55-40 55-80 0-25-10-45-25-60 10-5 15-15 15-25z" 
+                              fill="url(#glass-gradient)" 
+                              stroke="rgba(255,255,255,0.8)" 
+                              stroke-width="2"
+                              style="mix-blend-mode: overlay;" />
+                        
+                        <!-- Highlights/Reflections -->
+                        <path d="M100 60c-10 10-20 30-20 60s10 50 30 60" fill="none" stroke="rgba(255,255,255,0.6)" stroke-width="3" stroke-linecap="round" filter="url(#glow)" opacity="0.6" />
+                        <path d="M220 80c5 5 10 20 10 40" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="2" stroke-linecap="round" />
+                    </svg>
+                </div>
+                
+                <!-- Percentage Display -->
+                <div class="absolute inset-0 flex items-center justify-center z-20 pointer-events-none">
+                    <span id="percentage-text" class="text-4xl font-bold text-white drop-shadow-md opacity-0 transition-opacity duration-300">0%</span>
+                </div>
+            </div>
+
+            <!-- Shadow -->
+            <div class="w-[200px] h-[20px] bg-black/10 rounded-[100%] blur-md mt-4"></div>
+
+        </div>
+
+        <!-- Controls and Info Section -->
+        <div class="bg-white/80 backdrop-blur-xl rounded-3xl p-8 shadow-xl border border-white/50 space-y-8">
+            
+            <!-- Header Info -->
+            <div class="text-center space-y-2">
+                <h2 class="text-gray-500 text-sm font-medium uppercase tracking-wide">Current Balance</h2>
+                <div class="flex items-baseline justify-center gap-1">
+                    <span class="text-5xl font-bold text-text tracking-tight" id="current-amount">$0.00</span>
+                </div>
+                <div class="inline-flex items-center gap-2 px-3 py-1 bg-gray-100 rounded-full text-sm text-gray-600">
+                    <span>Goal: <span id="goal-amount" class="font-semibold">$5,000</span></span>
+                    <button id="edit-goal-btn" class="text-primary hover:text-primary/80 transition-colors">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Progress Bar -->
+            <div class="space-y-2">
+                <div class="flex justify-between text-xs text-gray-500 font-medium">
+                    <span>Progress</span>
+                    <span id="progress-text">0%</span>
+                </div>
+                <div class="h-3 w-full bg-gray-100 rounded-full overflow-hidden">
+                    <div id="progress-bar" class="h-full bg-primary rounded-full transition-all duration-1000 ease-out" style="width: 0%"></div>
+                </div>
+                <p class="text-center text-xs text-gray-400 mt-2" id="days-saving">Days saving: 1</p>
+            </div>
+
+            <!-- Controls -->
+            <div class="grid grid-cols-2 gap-4">
+                <button id="withdraw-btn" class="group flex items-center justify-center gap-2 px-6 py-4 rounded-2xl bg-red-50 text-danger hover:bg-red-100 transition-all duration-200 active:scale-95 font-semibold">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/></svg>
+                    Withdraw
+                </button>
+                <button id="add-btn" class="group flex items-center justify-center gap-2 px-6 py-4 rounded-2xl bg-primary text-white hover:bg-blue-600 shadow-lg shadow-blue-500/30 transition-all duration-200 active:scale-95 font-semibold">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+                    Add Money
+                </button>
+            </div>
+
+            <!-- Transaction History Link -->
+            <div class="text-center pt-2">
+                <button class="text-sm text-gray-400 hover:text-primary transition-colors">View History</button>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Modal for Input -->
+    <div id="input-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/20 backdrop-blur-sm hidden opacity-0 transition-opacity duration-200">
+        <div class="bg-white rounded-3xl p-6 shadow-2xl w-full max-w-sm transform scale-95 transition-transform duration-200" id="modal-content">
+            <h3 id="modal-title" class="text-xl font-bold mb-4 text-center">Add Money</h3>
+            
+            <!-- Quick Add Presets -->
+            <div id="quick-add-container" class="grid grid-cols-4 gap-2 mb-4 hidden">
+                <button onclick="setAmount(10)" class="py-2 bg-gray-100 hover:bg-primary/10 hover:text-primary rounded-lg font-medium transition-colors">+$10</button>
+                <button onclick="setAmount(20)" class="py-2 bg-gray-100 hover:bg-primary/10 hover:text-primary rounded-lg font-medium transition-colors">+$20</button>
+                <button onclick="setAmount(50)" class="py-2 bg-gray-100 hover:bg-primary/10 hover:text-primary rounded-lg font-medium transition-colors">+$50</button>
+                <button onclick="setAmount(100)" class="py-2 bg-gray-100 hover:bg-primary/10 hover:text-primary rounded-lg font-medium transition-colors">+$100</button>
+            </div>
+
+            <div class="relative mb-6">
+                <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 text-xl font-medium">$</span>
+                <input type="number" id="amount-input" class="w-full bg-gray-50 border-2 border-gray-100 rounded-xl py-3 pl-10 pr-4 text-2xl font-bold text-center focus:outline-none focus:border-primary focus:ring-4 focus:ring-primary/10 transition-all" placeholder="0.00" step="0.01">
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+                <button id="modal-cancel" class="px-4 py-3 rounded-xl bg-gray-100 text-gray-600 font-semibold hover:bg-gray-200 transition-colors">Cancel</button>
+                <button id="modal-confirm" class="px-4 py-3 rounded-xl bg-primary text-white font-semibold hover:bg-blue-600 transition-colors shadow-lg shadow-blue-500/20">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
