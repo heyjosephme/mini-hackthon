@@ -140,58 +140,73 @@ export default class extends Controller {
           </div>
         </div>
 
-        <!-- Piggy Bank Visual -->
-        <div class="relative mb-6 flex justify-center items-end" style="height: 200px;">
+        <!-- Glass Piggy Bank Visual -->
+        <div class="relative mb-6 flex flex-col items-center justify-center" style="height: 280px;">
           <!-- Coin Drop Area -->
-          <div id="coin-drop-${bank.id}" class="absolute top-0 left-1/2 transform -translate-x-1/2 w-full h-full pointer-events-none"></div>
+          <div id="coin-drop-${bank.id}" class="absolute top-0 left-1/2 transform -translate-x-1/2 w-full h-full pointer-events-none z-30"></div>
 
-          <!-- Piggy Bank Container -->
-          <div class="relative w-48 h-40">
-            <!-- Fill Level (inside the pig) -->
-            <div class="absolute bottom-0 left-0 right-0 overflow-hidden" style="height: 80%; border-radius: 50% 50% 45% 45%;">
-              <div class="absolute bottom-0 left-0 right-0 transition-all duration-1000 ease-out ${isComplete ? 'bg-gradient-to-t from-yellow-400 via-yellow-300 to-yellow-200' : 'bg-gradient-to-t from-pink-400 via-pink-300 to-pink-200'}"
-                   style="height: ${fillHeight}%; box-shadow: inset 0 -10px 20px rgba(255,255,255,0.3);">
-                <!-- Liquid shine effect -->
-                <div class="absolute top-0 left-0 right-0 h-3 bg-gradient-to-b from-white/40 to-transparent"></div>
+          <!-- Glass Piggy Bank Container -->
+          <div class="piggy-wrapper-${bank.id} relative" style="width: 200px; height: 200px;">
+            <!-- Liquid Fill Container (Masked by Pig Shape) -->
+            <div class="piggy-mask-${bank.id} w-full h-full relative overflow-hidden">
+              <!-- The Liquid -->
+              <div class="liquid-${bank.id} absolute bottom-0 left-0 w-full ${isComplete ? 'bg-gradient-to-t from-yellow-400 to-yellow-200' : 'bg-gradient-to-t from-purple-500 to-blue-400'} transition-all duration-1000 ease-in-out"
+                   style="height: ${fillHeight}%; box-shadow: 0 0 20px rgba(147, 51, 234, 0.5);">
+                <!-- Wave Effect -->
+                <div class="wave-${bank.id} absolute left-0 w-full h-5 opacity-80"
+                     style="top: -10px; background: url('data:image/svg+xml,%3Csvg xmlns=\\'http://www.w3.org/2000/svg\\' viewBox=\\'0 0 1440 320\\' preserveAspectRatio=\\'none\\'%3E%3Cpath fill=\\'%238B5CF6\\' fill-opacity=\\'1\\' d=\\'M0,192L48,197.3C96,203,192,213,288,229.3C384,245,480,267,576,250.7C672,235,768,181,864,181.3C960,181,1056,235,1152,234.7C1248,235,1344,181,1392,154.7L1440,128L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z\\'/%3E%3C/svg%3E'); background-size: 50% 100%; animation: wave-move 3s linear infinite;"></div>
               </div>
             </div>
 
-            <!-- Piggy Bank Body -->
-            <div class="absolute inset-0 flex items-center justify-center">
-              <div class="relative">
-                <!-- Main body -->
-                <div class="w-32 h-24 bg-pink-200/30 rounded-full border-4 border-pink-400 relative backdrop-blur-sm">
-                  <!-- Ear -->
-                  <div class="absolute -top-2 right-8 w-8 h-12 bg-pink-200/30 border-4 border-pink-400 rounded-full transform rotate-12 backdrop-blur-sm"></div>
-                  <!-- Snout -->
-                  <div class="absolute right-0 top-1/2 transform translate-x-6 -translate-y-1/2 w-12 h-10 bg-pink-200/30 border-4 border-pink-400 rounded-full backdrop-blur-sm">
-                    <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2">
-                      <div class="w-2 h-2 bg-pink-500 rounded-full inline-block mr-1"></div>
-                      <div class="w-2 h-2 bg-pink-500 rounded-full inline-block"></div>
-                    </div>
-                  </div>
-                  <!-- Eye -->
-                  <div class="absolute top-4 right-12 w-3 h-3 bg-gray-800 rounded-full"></div>
-                  <!-- Coin slot -->
-                  <div class="absolute top-1 left-1/2 transform -translate-x-1/2 w-12 h-1.5 bg-pink-600 rounded-sm"></div>
-                  <!-- Legs -->
-                  <div class="absolute -bottom-2 left-4 w-4 h-6 bg-pink-400 rounded-b-lg border-2 border-pink-400"></div>
-                  <div class="absolute -bottom-2 left-12 w-4 h-6 bg-pink-400 rounded-b-lg border-2 border-pink-400"></div>
-                  <div class="absolute -bottom-2 right-12 w-4 h-6 bg-pink-400 rounded-b-lg border-2 border-pink-400"></div>
-                  <div class="absolute -bottom-2 right-4 w-4 h-6 bg-pink-400 rounded-b-lg border-2 border-pink-400"></div>
-                  <!-- Tail -->
-                  <div class="absolute top-1/2 left-0 transform -translate-x-2 -translate-y-1/2">
-                    <div class="w-6 h-1 bg-pink-400 rounded-full transform rotate-45"></div>
-                  </div>
-                </div>
-              </div>
+            <!-- Glass Overlay (Reflections and Outline) -->
+            <div class="absolute inset-0 pointer-events-none z-10">
+              <svg viewBox="0 0 200 200" class="w-full h-full drop-shadow-2xl">
+                <defs>
+                  <linearGradient id="glass-gradient-${bank.id}" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" style="stop-color: white; stop-opacity: 0.6"/>
+                    <stop offset="50%" style="stop-color: white; stop-opacity: 0.1"/>
+                    <stop offset="100%" style="stop-color: white; stop-opacity: 0.4"/>
+                  </linearGradient>
+                  <filter id="glow-${bank.id}">
+                    <feGaussianBlur stdDeviation="2.5" result="coloredBlur"/>
+                    <feMerge>
+                      <feMergeNode in="coloredBlur"/>
+                      <feMergeNode in="SourceGraphic"/>
+                    </feMerge>
+                  </filter>
+                </defs>
+                <!-- Main Body Stroke -->
+                <path d="M155 62c0-12-9-22-19-22-3 0-6 1-9 3-3-9-12-16-25-16-9 0-17 5-22 12-12-3-25 0-34 9-16 16-19 41-19 59 0 22 9 41 28 47v12c0 5 4 9 9 9h19c5 0 9-4 9-9v-6h25v6c0 5 4 9 9 9h19c5 0 9-4 9-9v-12c22-3 34-25 34-50 0-16-6-28-16-38 6-3 9-9 9-16z"
+                      fill="url(#glass-gradient-${bank.id})"
+                      stroke="rgba(255,255,255,0.8)"
+                      stroke-width="2"
+                      style="mix-blend-mode: overlay"/>
+                <!-- Highlights/Reflections -->
+                <path d="M62 37c-6 6-12 19-12 37s6 31 19 37"
+                      fill="none"
+                      stroke="rgba(255,255,255,0.6)"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      filter="url(#glow-${bank.id})"
+                      opacity="0.6"/>
+                <path d="M137 50c3 3 6 12 6 25"
+                      fill="none"
+                      stroke="rgba(255,255,255,0.4)"
+                      stroke-width="1.5"
+                      stroke-linecap="round"/>
+              </svg>
             </div>
 
-            <!-- Percentage Badge -->
-            <div class="absolute -top-4 -right-4 ${isComplete ? 'bg-gradient-to-br from-yellow-400 to-yellow-500' : 'bg-gradient-to-br from-purple-500 to-pink-500'} text-white rounded-full w-16 h-16 flex flex-col items-center justify-center shadow-lg animate-bounce">
-              <span class="text-2xl font-bold">${Math.round(progress)}%</span>
+            <!-- Percentage Display -->
+            <div class="absolute inset-0 flex items-center justify-center z-20 pointer-events-none">
+              <span class="text-4xl font-bold ${fillHeight > 20 ? 'text-white' : 'text-purple-600'} drop-shadow-lg transition-all duration-300">
+                ${Math.round(progress)}%
+              </span>
             </div>
           </div>
+
+          <!-- Shadow -->
+          <div class="w-32 h-4 bg-black/10 rounded-full blur-md mt-2"></div>
         </div>
 
         <!-- Journey Roadmap -->
