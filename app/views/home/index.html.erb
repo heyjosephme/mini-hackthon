@@ -3,15 +3,14 @@
   <nav class="bg-white shadow-sm">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
       <div class="flex justify-between items-center">
-        <h1 class="text-2xl font-bold text-purple-600">MoneyWise Kids</h1>
+        <%= image_tag "logo.png", alt: "DRIP", class: "h-12" %>
         <div class="space-x-4 flex items-center" data-controller="notification-badge">
-          <a href="#features" class="text-gray-600 hover:text-purple-600">Features</a>
-          <a href="/piggy_banks" class="text-gray-600 hover:text-purple-600">My Piggy Banks</a>
+          <a href="/piggy_banks" class="text-gray-600 hover:text-purple-600 font-semibold">My Piggy Banks</a>
           <a href="/notifications" class="text-gray-600 hover:text-purple-600 relative">
             <span>🔔</span>
             <span data-notification-badge-target="badge" class="hidden absolute -top-2 -right-2 bg-red-500 text-white text-xs font-bold rounded-full w-5 h-5 flex items-center justify-center animate-bounce"></span>
           </a>
-          <a href="/calculator" class="bg-purple-600 text-white px-4 py-2 rounded-lg hover:bg-purple-700">Calculator</a>
+          <a href="/calculator" class="bg-gradient-to-r from-purple-500 to-pink-500 text-white px-6 py-2 rounded-full hover:from-purple-600 hover:to-pink-600 font-bold shadow-lg">Calculator</a>
         </div>
       </div>
     </div>
@@ -20,64 +19,49 @@
   <!-- Hero Section -->
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
     <div class="text-center">
-      <h2 class="text-5xl font-extrabold text-gray-900 sm:text-6xl">
-        Learn Money Skills
-        <span class="text-purple-600">That Last a Lifetime</span>
+      <%= image_tag "logo.png", alt: "DRIP", class: "h-32 mx-auto mb-8" %>
+      <h2 class="text-5xl font-extrabold text-gray-900 sm:text-6xl mb-6">
+        Save Your Money,<br>
+        <span class="bg-gradient-to-r from-yellow-400 via-pink-500 to-purple-600 bg-clip-text text-transparent">Get What You Want!</span>
       </h2>
-      <p class="mt-6 text-xl text-gray-600 max-w-3xl mx-auto">
-        Make learning about money fun and exciting! MoneyWise Kids helps young people understand saving, spending, and earning through interactive lessons and real-world scenarios.
+      <p class="mt-6 text-2xl text-gray-700 max-w-2xl mx-auto font-semibold">
+        Track your savings. Build streaks. Share with family. 💰
       </p>
-      <div class="mt-10">
-        <a href="/calculator" class="bg-purple-600 text-white px-8 py-4 rounded-lg text-lg font-semibold hover:bg-purple-700 inline-block shadow-lg">
-          Try Savings Calculator
+      <div class="mt-10 flex gap-4 justify-center">
+        <a href="/piggy_banks" class="bg-gradient-to-r from-purple-500 to-pink-500 text-white px-8 py-4 rounded-full text-xl font-bold hover:from-purple-600 hover:to-pink-600 inline-block shadow-2xl transform hover:scale-105 transition-all">
+          Start Saving Now! 🐷
+        </a>
+        <a href="/calculator" class="bg-white text-purple-600 px-8 py-4 rounded-full text-xl font-bold hover:bg-gray-50 inline-block shadow-xl border-2 border-purple-500 transform hover:scale-105 transition-all">
+          Try Calculator 📊
         </a>
       </div>
     </div>
 
     <!-- Features Section -->
-    <div id="features" class="mt-24 grid md:grid-cols-3 gap-8">
-      <div class="bg-white p-8 rounded-xl shadow-lg">
-        <div class="text-4xl mb-4">💰</div>
-        <h3 class="text-xl font-bold text-gray-900 mb-3">Smart Saving</h3>
-        <p class="text-gray-600">Learn how to save money for your goals and watch your savings grow with fun challenges and rewards.</p>
+    <div id="features" class="mt-24 grid md:grid-cols-4 gap-6">
+      <div class="bg-white p-6 rounded-2xl shadow-xl hover:shadow-2xl transition-all transform hover:scale-105">
+        <div class="text-5xl mb-3 text-center">🐷</div>
+        <h3 class="text-lg font-bold text-gray-900 mb-2 text-center">Glass Piggy Banks</h3>
+        <p class="text-gray-600 text-sm text-center">Watch your money fill up like magic!</p>
       </div>
 
-      <div class="bg-white p-8 rounded-xl shadow-lg">
-        <div class="text-4xl mb-4">📊</div>
-        <h3 class="text-xl font-bold text-gray-900 mb-3">Budget Basics</h3>
-        <p class="text-gray-600">Understand how to plan your spending and make smart choices with your allowance or earnings.</p>
+      <div class="bg-white p-6 rounded-2xl shadow-xl hover:shadow-2xl transition-all transform hover:scale-105">
+        <div class="text-5xl mb-3 text-center">🔥</div>
+        <h3 class="text-lg font-bold text-gray-900 mb-2 text-center">Daily Streaks</h3>
+        <p class="text-gray-600 text-sm text-center">Save every day to keep your streak alive!</p>
       </div>
 
-      <div class="bg-white p-8 rounded-xl shadow-lg">
-        <div class="text-4xl mb-4">🎯</div>
-        <h3 class="text-xl font-bold text-gray-900 mb-3">Goal Setting</h3>
-        <p class="text-gray-600">Set financial goals and track your progress as you learn to save for things you really want.</p>
+      <div class="bg-white p-6 rounded-2xl shadow-xl hover:shadow-2xl transition-all transform hover:scale-105">
+        <div class="text-5xl mb-3 text-center">📱</div>
+        <h3 class="text-lg font-bold text-gray-900 mb-2 text-center">Share with Family</h3>
+        <p class="text-gray-600 text-sm text-center">Get money from parents with QR codes!</p>
       </div>
-    </div>
 
-    <!-- Stats Section -->
-    <div class="mt-20 bg-white rounded-2xl shadow-xl p-12">
-      <div class="grid md:grid-cols-3 gap-8 text-center">
-        <div>
-          <div class="text-4xl font-bold text-purple-600">10,000+</div>
-          <div class="text-gray-600 mt-2">Students Learning</div>
-        </div>
-        <div>
-          <div class="text-4xl font-bold text-purple-600">50+</div>
-          <div class="text-gray-600 mt-2">Interactive Lessons</div>
-        </div>
-        <div>
-          <div class="text-4xl font-bold text-purple-600">95%</div>
-          <div class="text-gray-600 mt-2">Parent Satisfaction</div>
-        </div>
+      <div class="bg-white p-6 rounded-2xl shadow-xl hover:shadow-2xl transition-all transform hover:scale-105">
+        <div class="text-5xl mb-3 text-center">🧮</div>
+        <h3 class="text-lg font-bold text-gray-900 mb-2 text-center">Smart Calculator</h3>
+        <p class="text-gray-600 text-sm text-center">Find out how long until you can buy it!</p>
       </div>
     </div>
   </div>
-
-  <!-- Footer -->
-  <footer class="bg-gray-800 text-white mt-20 py-8">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-      <p>&copy; 2025 MoneyWise Kids. Building financial literacy for the next generation.</p>
-    </div>
-  </footer>
 </div>
