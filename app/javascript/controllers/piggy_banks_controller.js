@@ -63,6 +63,9 @@ export default class extends Controller {
       { percent: 100, label: 'Goal!', icon: '🏆', color: 'green' }
     ]
 
+    const streak = this.calculateStreak(bank)
+    const saveDatesSet = new Set((bank.saveDates || []).map(d => new Date(d).toDateString()))
+
     return `
       <div class="bg-gradient-to-br from-white to-purple-50 rounded-3xl shadow-xl p-6 hover:shadow-2xl transition-all hover:scale-105 relative overflow-hidden" id="bank-${bank.id}">
         <!-- Header -->
@@ -80,6 +83,61 @@ export default class extends Controller {
             class="text-gray-400 hover:text-red-500 text-2xl transition-all hover:scale-125">
             🗑️
           </button>
+        </div>
+
+        <!-- Streak Display -->
+        ${streak.current > 0 ? `
+          <div class="mb-4 bg-gradient-to-r from-orange-400 to-red-400 rounded-2xl p-4 text-white shadow-lg">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <div class="text-5xl animate-pulse-slow">🔥</div>
+                <div>
+                  <div class="text-3xl font-black">${streak.current} Day${streak.current > 1 ? 's' : ''}</div>
+                  <div class="text-sm opacity-90">Current Streak!</div>
+                </div>
+              </div>
+              <div class="text-center">
+                <div class="text-xs opacity-75">Best</div>
+                <div class="text-2xl font-bold">🏆 ${streak.longest}</div>
+              </div>
+            </div>
+          </div>
+        ` : `
+          <div class="mb-4 bg-gray-100 rounded-2xl p-4 border-2 border-dashed border-gray-300">
+            <div class="flex items-center gap-3">
+              <div class="text-3xl opacity-50">🔥</div>
+              <div class="text-sm text-gray-600">
+                <div class="font-semibold">Start your streak today!</div>
+                <div class="text-xs">Save money daily to build your streak</div>
+              </div>
+            </div>
+          </div>
+        `}
+
+        <!-- Save Calendar (Last 30 Days) -->
+        <div class="mb-4 bg-white rounded-xl p-4 shadow-inner">
+          <div class="text-xs font-semibold text-gray-600 mb-2">Last 30 Days</div>
+          <div class="grid grid-cols-10 gap-1">
+            ${Array.from({ length: 30 }, (_, i) => {
+              const date = new Date(Date.now() - (29 - i) * 86400000)
+              const dateStr = date.toDateString()
+              const saved = saveDatesSet.has(dateStr)
+              const isToday = dateStr === new Date().toDateString()
+
+              return `
+                <div class="aspect-square rounded ${saved ? 'bg-gradient-to-br from-orange-400 to-red-400' : 'bg-gray-200'}
+                            ${isToday ? 'ring-2 ring-purple-500' : ''}
+                            flex items-center justify-center text-xs transition-all hover:scale-110"
+                     title="${date.toLocaleDateString()}">
+                  ${saved ? '🔥' : ''}
+                </div>
+              `
+            }).join('')}
+          </div>
+          <div class="flex justify-between text-xs text-gray-500 mt-2">
+            <span>30 days ago</span>
+            <span>Today</span>
+          </div>
         </div>
 
         <!-- Piggy Bank Visual -->
@@ -314,13 +372,66 @@ export default class extends Controller {
       icon: this.selectedIcon,
       name: name,
       target: target,
-      current: 0
+      current: 0,
+      transactions: [],
+      saveDates: [] // Track dates when money was added
     }
 
     this.banks.push(newBank)
     this.saveBanks()
     this.hideCreateModal()
     this.render()
+  }
+
+  calculateStreak(bank) {
+    if (!bank.saveDates || bank.saveDates.length === 0) {
+      return { current: 0, longest: 0 }
+    }
+
+    // Sort dates in descending order
+    const dates = bank.saveDates.map(d => new Date(d).toDateString()).sort((a, b) => new Date(b) - new Date(a))
+    const uniqueDates = [...new Set(dates)]
+
+    // Calculate current streak
+    let currentStreak = 0
+    const today = new Date().toDateString()
+    const yesterday = new Date(Date.now() - 86400000).toDateString()
+
+    // Check if saved today or yesterday
+    if (uniqueDates[0] === today || uniqueDates[0] === yesterday) {
+      currentStreak = 1
+      let checkDate = new Date(uniqueDates[0])
+
+      for (let i = 1; i < uniqueDates.length; i++) {
+        const prevDate = new Date(checkDate.getTime() - 86400000).toDateString()
+        if (uniqueDates[i] === prevDate) {
+          currentStreak++
+          checkDate = new Date(prevDate)
+        } else {
+          break
+        }
+      }
+    }
+
+    // Calculate longest streak
+    let longestStreak = 0
+    let tempStreak = 1
+
+    for (let i = 0; i < uniqueDates.length - 1; i++) {
+      const current = new Date(uniqueDates[i])
+      const next = new Date(uniqueDates[i + 1])
+      const diffDays = Math.floor((current - next) / 86400000)
+
+      if (diffDays === 1) {
+        tempStreak++
+        longestStreak = Math.max(longestStreak, tempStreak)
+      } else {
+        tempStreak = 1
+      }
+    }
+    longestStreak = Math.max(longestStreak, tempStreak)
+
+    return { current: currentStreak, longest: longestStreak }
   }
 
   showAddMoneyModal(event) {
@@ -357,8 +468,16 @@ export default class extends Controller {
     if (bank) {
       const oldAmount = bank.current
       const oldProgress = Math.min(100, (oldAmount / bank.target) * 100)
+      const oldStreak = this.calculateStreak(bank)
+
       bank.current = Math.min(bank.current + amount, bank.target)
       const newProgress = Math.min(100, (bank.current / bank.target) * 100)
+
+      // Track save date for streak
+      if (!bank.saveDates) bank.saveDates = []
+      bank.saveDates.push(new Date().toISOString())
+
+      const newStreak = this.calculateStreak(bank)
 
       this.saveBanks()
       this.hideAddMoneyModal()
@@ -379,12 +498,51 @@ export default class extends Controller {
           }
         })
 
+        // Check for streak milestones
+        const streakMilestones = [3, 7, 14, 30, 60, 100]
+        streakMilestones.forEach(days => {
+          if (oldStreak.current < days && newStreak.current >= days) {
+            setTimeout(() => this.celebrateStreak(this.currentBankId, days), 800)
+          }
+        })
+
         // Show celebration if goal reached
         if (bank.current >= bank.target && oldAmount < bank.target) {
           setTimeout(() => this.showCelebration(bank), 500)
         }
       })
     }
+  }
+
+  celebrateStreak(bankId, days) {
+    const bankCard = document.getElementById(`bank-${bankId}`)
+    if (!bankCard) return
+
+    // Trigger confetti
+    this.createConfetti(bankCard)
+
+    // Show streak notification
+    const messages = {
+      3: "3 Day Streak! 🔥",
+      7: "Week Streak! 🔥🔥",
+      14: "2 Week Streak! 🔥🔥🔥",
+      30: "MONTH STREAK! 🔥🔥🔥🔥",
+      60: "2 MONTHS! AMAZING! 🔥🔥🔥🔥🔥",
+      100: "100 DAYS! LEGENDARY! 🏆🔥"
+    }
+
+    const notification = document.createElement('div')
+    notification.className = 'fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-gradient-to-r from-orange-500 to-red-500 text-white px-8 py-6 rounded-2xl shadow-2xl z-50 text-2xl font-bold animate-milestone-pop'
+    notification.innerHTML = `
+      <div class="text-4xl mb-2">🔥</div>
+      <div>${messages[days] || `${days} Day Streak!`}</div>
+      <div class="text-sm opacity-90 mt-1">Keep it up!</div>
+    `
+    document.body.appendChild(notification)
+
+    setTimeout(() => {
+      notification.remove()
+    }, 2500)
   }
 
   celebrateMilestone(bankId, milestone) {
