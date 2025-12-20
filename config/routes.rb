@@ -14,4 +14,7 @@ Rails.application.routes.draw do
 
   # Savings calculator
   get "calculator", to: "calculator#index"
+
+  # Piggy banks
+  get "piggy_banks", to: "piggy_banks#index"
 end
