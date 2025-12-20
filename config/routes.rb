@@ -17,4 +17,7 @@ Rails.application.routes.draw do
 
   # Piggy banks
   get "piggy_banks", to: "piggy_banks#index"
+
+  # Receive money
+  get "receive/:id", to: "receive#show", as: :receive
 end

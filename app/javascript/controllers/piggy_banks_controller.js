@@ -7,10 +7,15 @@ export default class extends Controller {
     "fabButton",
     "createModal",
     "addMoneyModal",
+    "shareModal",
     "nameInput",
     "targetInput",
     "addAmountInput",
-    "addMoneyBankName"
+    "addMoneyBankName",
+    "shareBankName",
+    "shareLink",
+    "qrCode",
+    "copyFeedback"
   ]
 
   connect() {
@@ -132,21 +137,37 @@ export default class extends Controller {
           </div>
         </div>
 
-        <!-- Action Button -->
+        <!-- Action Buttons -->
         ${isComplete ? `
-          <div class="bg-gradient-to-r from-green-400 to-emerald-400 text-white rounded-2xl p-6 text-center shadow-lg">
+          <div class="bg-gradient-to-r from-green-400 to-emerald-400 text-white rounded-2xl p-6 text-center shadow-lg mb-3">
             <div class="text-4xl mb-2 animate-bounce">🎉</div>
             <div class="text-xl font-bold">Goal Reached!</div>
             <div class="text-sm opacity-90">Time to get your ${bank.name}!</div>
           </div>
-        ` : `
           <button
-            data-action="click->piggy-banks#showAddMoneyModal"
+            data-action="click->piggy-banks#showShareModal"
             data-id="${bank.id}"
-            class="w-full bg-gradient-to-r from-green-400 to-emerald-400 hover:from-green-500 hover:to-emerald-500 text-white font-bold text-lg py-4 rounded-2xl transition-all transform hover:scale-105 shadow-lg flex items-center justify-center gap-3">
-            <span class="text-2xl">💰</span>
-            <span>Add Money</span>
+            class="w-full bg-gradient-to-r from-purple-400 to-pink-400 hover:from-purple-500 hover:to-pink-500 text-white font-bold text-lg py-4 rounded-2xl transition-all transform hover:scale-105 shadow-lg flex items-center justify-center gap-3">
+            <span class="text-2xl">🔗</span>
+            <span>Share</span>
           </button>
+        ` : `
+          <div class="flex gap-2 mb-3">
+            <button
+              data-action="click->piggy-banks#showAddMoneyModal"
+              data-id="${bank.id}"
+              class="flex-1 bg-gradient-to-r from-green-400 to-emerald-400 hover:from-green-500 hover:to-emerald-500 text-white font-bold text-lg py-4 rounded-2xl transition-all transform hover:scale-105 shadow-lg flex items-center justify-center gap-2">
+              <span class="text-2xl">💰</span>
+              <span>Add</span>
+            </button>
+            <button
+              data-action="click->piggy-banks#showShareModal"
+              data-id="${bank.id}"
+              class="flex-1 bg-gradient-to-r from-purple-400 to-pink-400 hover:from-purple-500 hover:to-pink-500 text-white font-bold text-lg py-4 rounded-2xl transition-all transform hover:scale-105 shadow-lg flex items-center justify-center gap-2">
+              <span class="text-2xl">🔗</span>
+              <span>Share</span>
+            </button>
+          </div>
         `}
       </div>
     `
@@ -316,5 +337,49 @@ export default class extends Controller {
     setTimeout(() => {
       alert(`🎉 Congratulations! You reached your goal for "${bank.name}"!\n\nYou saved ¥${bank.current.toLocaleString()}!`)
     }, 300)
+  }
+
+  showShareModal(event) {
+    const id = parseInt(event.currentTarget.dataset.id)
+    const bank = this.banks.find(b => b.id === id)
+
+    if (bank) {
+      this.currentBankId = id
+      this.shareBankNameTarget.textContent = `Share "${bank.name}" with family and friends!`
+
+      // Generate share link
+      const shareUrl = `${window.location.origin}/receive/${id}`
+      this.shareLinkTarget.value = shareUrl
+
+      // Generate QR code
+      this.generateQRCode(shareUrl)
+
+      this.shareModalTarget.classList.remove('hidden')
+    }
+  }
+
+  hideShareModal() {
+    this.shareModalTarget.classList.add('hidden')
+    this.copyFeedbackTarget.classList.add('hidden')
+  }
+
+  generateQRCode(url) {
+    // Simple QR code using Google Charts API
+    const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(url)}`
+    this.qrCodeTarget.innerHTML = `<img src="${qrUrl}" alt="QR Code" class="w-48 h-48 mx-auto">`
+  }
+
+  copyLink() {
+    this.shareLinkTarget.select()
+    this.shareLinkTarget.setSelectionRange(0, 99999) // For mobile
+
+    navigator.clipboard.writeText(this.shareLinkTarget.value).then(() => {
+      this.copyFeedbackTarget.classList.remove('hidden')
+      setTimeout(() => {
+        this.copyFeedbackTarget.classList.add('hidden')
+      }, 3000)
+    }).catch(() => {
+      alert('Failed to copy link. Please copy manually.')
+    })
   }
 }

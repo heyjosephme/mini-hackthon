@@ -1,0 +1,122 @@
+<div class="min-h-screen bg-gradient-to-br from-purple-50 to-blue-50" data-controller="receive" data-receive-bank-id-value="<%= params[:id] %>">
+  <!-- Navigation -->
+  <nav class="bg-white shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+      <div class="flex justify-between items-center">
+        <a href="/" class="text-2xl font-bold text-purple-600">MoneyWise Kids</a>
+        <div class="text-sm text-gray-600">Send Pocket Money 💰</div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <div class="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <!-- Loading State -->
+    <div data-receive-target="loading" class="text-center py-20">
+      <div class="text-6xl mb-4 animate-bounce">🐷</div>
+      <p class="text-xl text-gray-600">Loading piggy bank...</p>
+    </div>
+
+    <!-- Not Found State -->
+    <div data-receive-target="notFound" class="hidden text-center py-20">
+      <div class="text-6xl mb-4">😕</div>
+      <h2 class="text-2xl font-bold text-gray-900 mb-2">Piggy Bank Not Found</h2>
+      <p class="text-gray-600 mb-6">This savings goal doesn't exist or has been deleted.</p>
+      <a href="/" class="inline-block bg-purple-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-purple-700">
+        Go to Homepage
+      </a>
+    </div>
+
+    <!-- Send Money Form -->
+    <div data-receive-target="form" class="hidden">
+      <!-- Piggy Bank Info -->
+      <div class="bg-white rounded-3xl shadow-2xl p-8 mb-6">
+        <div class="text-center mb-6">
+          <div class="text-6xl mb-4" data-receive-target="icon"></div>
+          <h2 class="text-3xl font-bold text-gray-900 mb-2" data-receive-target="name"></h2>
+          <p class="text-gray-600">is saving for this goal!</p>
+        </div>
+
+        <!-- Progress -->
+        <div class="mb-6">
+          <div class="flex justify-between text-sm text-gray-600 mb-2">
+            <span>Current: <span class="font-bold text-purple-600" data-receive-target="current"></span></span>
+            <span>Target: <span class="font-bold text-purple-600" data-receive-target="target"></span></span>
+          </div>
+          <div class="w-full bg-gray-200 rounded-full h-6 overflow-hidden">
+            <div data-receive-target="progressBar" class="bg-gradient-to-r from-purple-500 to-blue-500 h-full rounded-full transition-all duration-500"></div>
+          </div>
+          <div class="text-center mt-2">
+            <span class="text-2xl font-bold text-purple-600" data-receive-target="percentage"></span>
+            <span class="text-gray-500 ml-2">of goal reached</span>
+          </div>
+        </div>
+
+        <div class="bg-purple-50 border-2 border-purple-200 rounded-xl p-4 text-center">
+          <div class="text-sm text-purple-700 font-semibold">Still needed</div>
+          <div class="text-3xl font-bold text-purple-900" data-receive-target="remaining"></div>
+        </div>
+      </div>
+
+      <!-- Send Money Card -->
+      <div class="bg-white rounded-3xl shadow-2xl p-8">
+        <h3 class="text-2xl font-bold text-gray-900 mb-6 text-center">💝 Send Pocket Money</h3>
+
+        <div class="mb-6">
+          <label class="block text-sm font-semibold text-gray-700 mb-2">Your Name</label>
+          <input
+            type="text"
+            data-receive-target="senderName"
+            placeholder="e.g., Mom, Dad, Grandma"
+            class="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:border-purple-500 focus:outline-none text-lg">
+        </div>
+
+        <div class="mb-6">
+          <label class="block text-sm font-semibold text-gray-700 mb-2">Amount (¥)</label>
+          <input
+            type="number"
+            data-receive-target="amount"
+            placeholder="e.g., 5000"
+            class="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:border-purple-500 focus:outline-none text-lg">
+        </div>
+
+        <div class="grid grid-cols-4 gap-2 mb-6">
+          <button data-action="click->receive#quickAmount" data-amount="1000" class="py-3 bg-purple-100 text-purple-700 rounded-lg font-semibold hover:bg-purple-200">¥1,000</button>
+          <button data-action="click->receive#quickAmount" data-amount="3000" class="py-3 bg-purple-100 text-purple-700 rounded-lg font-semibold hover:bg-purple-200">¥3,000</button>
+          <button data-action="click->receive#quickAmount" data-amount="5000" class="py-3 bg-purple-100 text-purple-700 rounded-lg font-semibold hover:bg-purple-200">¥5,000</button>
+          <button data-action="click->receive#quickAmount" data-amount="10000" class="py-3 bg-purple-100 text-purple-700 rounded-lg font-semibold hover:bg-purple-200">¥10,000</button>
+        </div>
+
+        <div class="mb-6">
+          <label class="block text-sm font-semibold text-gray-700 mb-2">Message (Optional)</label>
+          <textarea
+            data-receive-target="message"
+            placeholder="e.g., Great job saving! Keep it up!"
+            rows="3"
+            class="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:border-purple-500 focus:outline-none"></textarea>
+        </div>
+
+        <button
+          data-action="click->receive#sendMoney"
+          class="w-full bg-gradient-to-r from-green-400 to-emerald-400 hover:from-green-500 hover:to-emerald-500 text-white font-bold text-xl py-4 rounded-2xl transition-all transform hover:scale-105 shadow-xl">
+          💰 Send Money
+        </button>
+      </div>
+
+      <!-- Success State -->
+      <div data-receive-target="success" class="hidden bg-white rounded-3xl shadow-2xl p-8 text-center">
+        <div class="text-6xl mb-4 animate-bounce">🎉</div>
+        <h3 class="text-3xl font-bold text-green-600 mb-2">Money Sent!</h3>
+        <p class="text-xl text-gray-700 mb-4">
+          You sent <span class="font-bold text-green-600" data-receive-target="sentAmount"></span>
+        </p>
+        <p class="text-gray-600 mb-8">
+          Thank you for supporting their savings goal! ❤️
+        </p>
+        <a href="/piggy_banks" class="inline-block bg-purple-600 text-white px-8 py-3 rounded-lg font-semibold hover:bg-purple-700">
+          View Piggy Banks
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
