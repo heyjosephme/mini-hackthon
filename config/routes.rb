@@ -20,4 +20,7 @@ Rails.application.routes.draw do
 
   # Receive money
   get "receive/:id", to: "receive#show", as: :receive
+
+  # Notifications / Activity Feed
+  get "notifications", to: "notifications#index"
 end

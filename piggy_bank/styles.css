@@ -1,0 +1,97 @@
+/* styles.css */
+
+/* Piggy Bank Shape & Masking */
+.piggy-wrapper {
+    /* Define the mask image using a data URI of a piggy bank SVG */
+    --piggy-path: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 320'%3E%3Cpath d='M250 100c0-20-15-35-30-35-5 0-10 2-15 5-5-15-20-25-40-25-15 0-28 8-35 20-20-5-40 0-55 15-25 25-30 65-30 95 0 35 15 65 45 75v20c0 8 7 15 15 15h30c8 0 15-7 15-15v-10h40v10c0 8 7 15 15 15h30c8 0 15-7 15-15v-20c35-5 55-40 55-80 0-25-10-45-25-60 10-5 15-15 15-25z' fill='black'/%3E%3C/svg%3E");
+}
+
+.piggy-mask {
+    -webkit-mask-image: var(--piggy-path);
+    mask-image: var(--piggy-path);
+    -webkit-mask-size: contain;
+    mask-size: contain;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-position: center;
+    mask-position: center;
+    background: rgba(255, 255, 255, 0.1); /* Subtle base tint */
+}
+
+.piggy-glass {
+    /* Background removed in favor of inline SVG for better control */
+    pointer-events: none;
+}
+
+/* Liquid Animation */
+#stream {
+    background: linear-gradient(to bottom, #4D94FF, #0066FF);
+    box-shadow: 0 0 10px rgba(0, 102, 255, 0.5);
+    border-radius: 0 0 10px 10px;
+}
+
+.liquid {
+    box-shadow: 0 0 20px rgba(0, 102, 255, 0.5);
+}
+
+.wave {
+    position: absolute;
+    top: -10px; /* Half height of wave */
+    left: 0;
+    width: 200%;
+    height: 20px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 320' preserveAspectRatio='none'%3E%3Cpath fill='%234D94FF' fill-opacity='1' d='M0,192L48,197.3C96,203,192,213,288,229.3C384,245,480,267,576,250.7C672,235,768,181,864,181.3C960,181,1056,235,1152,234.7C1248,235,1344,181,1392,154.7L1440,128L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z'/%3E%3C/svg%3E");
+    background-size: 50% 100%;
+    animation: wave-move 3s linear infinite;
+    opacity: 0.8;
+}
+
+@keyframes wave-move {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+}
+
+/* Coin Animation */
+.coin {
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    background: rgba(255, 255, 255, 0.3);
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    box-shadow: 0 0 5px rgba(255, 255, 255, 0.2);
+    animation: float 4s ease-in-out infinite;
+}
+
+.coin::after {
+    content: '';
+    position: absolute;
+    top: 3px;
+    left: 4px;
+    width: 6px;
+    height: 3px;
+    background: rgba(255, 255, 255, 0.8);
+    border-radius: 50%;
+    transform: rotate(-45deg);
+    animation: sparkle 2s infinite;
+}
+
+@keyframes float {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    50% { transform: translateY(-10px) rotate(10deg); }
+}
+
+@keyframes sparkle {
+    0%, 100% { opacity: 0.4; }
+    50% { opacity: 1; }
+}
+
+/* Input Modal Animation */
+#modal-content {
+    transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.modal-open #modal-content {
+    transform: scale(1);
+    opacity: 1;
+}

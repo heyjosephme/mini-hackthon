@@ -1,0 +1,91 @@
+<div class="min-h-screen bg-gradient-to-br from-purple-50 to-blue-50" data-controller="notifications">
+  <!-- Navigation -->
+  <nav class="bg-white shadow-sm sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+      <div class="flex justify-between items-center">
+        <a href="/" class="text-2xl font-bold text-purple-600">MoneyWise Kids</a>
+        <div class="space-x-4">
+          <a href="/piggy_banks" class="text-gray-600 hover:text-purple-600">My Piggy Banks</a>
+          <a href="/calculator" class="text-gray-600 hover:text-purple-600">Calculator</a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <!-- Header -->
+    <div class="mb-8">
+      <h1 class="text-4xl font-extrabold text-gray-900 mb-2">🔔 Activity Feed</h1>
+      <p class="text-xl text-gray-600">See all your savings activity and received money!</p>
+    </div>
+
+    <!-- Stats Summary -->
+    <div class="grid md:grid-cols-3 gap-4 mb-8">
+      <div class="bg-white rounded-2xl p-6 shadow-lg">
+        <div class="flex items-center gap-4">
+          <div class="text-4xl">💰</div>
+          <div>
+            <div class="text-sm text-gray-500">Total Received</div>
+            <div class="text-2xl font-bold text-green-600" data-notifications-target="totalReceived">¥0</div>
+          </div>
+        </div>
+      </div>
+      <div class="bg-white rounded-2xl p-6 shadow-lg">
+        <div class="flex items-center gap-4">
+          <div class="text-4xl">👥</div>
+          <div>
+            <div class="text-sm text-gray-500">Supporters</div>
+            <div class="text-2xl font-bold text-purple-600" data-notifications-target="uniqueSenders">0</div>
+          </div>
+        </div>
+      </div>
+      <div class="bg-white rounded-2xl p-6 shadow-lg">
+        <div class="flex items-center gap-4">
+          <div class="text-4xl">🔔</div>
+          <div>
+            <div class="text-sm text-gray-500">New Notifications</div>
+            <div class="text-2xl font-bold text-orange-600" data-notifications-target="unreadCount">0</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Filter Tabs -->
+    <div class="bg-white rounded-2xl shadow-lg p-2 mb-6 flex gap-2">
+      <button
+        data-action="click->notifications#filterAll"
+        data-notifications-target="allTab"
+        class="flex-1 py-3 px-4 rounded-lg font-semibold bg-purple-600 text-white transition-all">
+        All Activity
+      </button>
+      <button
+        data-action="click->notifications#filterReceived"
+        data-notifications-target="receivedTab"
+        class="flex-1 py-3 px-4 rounded-lg font-semibold bg-gray-100 text-gray-700 hover:bg-gray-200 transition-all">
+        Received Money
+      </button>
+      <button
+        data-action="click->notifications#filterSaved"
+        data-notifications-target="savedTab"
+        class="flex-1 py-3 px-4 rounded-lg font-semibold bg-gray-100 text-gray-700 hover:bg-gray-200 transition-all">
+        Your Saves
+      </button>
+    </div>
+
+    <!-- Activity Feed -->
+    <div class="space-y-4" data-notifications-target="feed">
+      <!-- Activity items will be inserted here -->
+    </div>
+
+    <!-- Empty State -->
+    <div data-notifications-target="emptyState" class="hidden text-center py-20">
+      <div class="text-6xl mb-4">📭</div>
+      <h3 class="text-2xl font-bold text-gray-900 mb-2">No Activity Yet</h3>
+      <p class="text-gray-600 mb-6">Start saving or share your piggy banks to get notifications!</p>
+      <a href="/piggy_banks" class="inline-block bg-purple-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-purple-700">
+        Go to Piggy Banks
+      </a>
+    </div>
+  </div>
+</div>

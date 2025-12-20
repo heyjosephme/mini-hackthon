@@ -16,7 +16,12 @@ export default class extends Controller {
     "senderName",
     "amount",
     "message",
-    "sentAmount"
+    "sentAmount",
+    "certificateSender",
+    "certificateAmount",
+    "certificateBankName",
+    "certificateIcon",
+    "certificateDate"
   ]
 
   static values = {
@@ -85,7 +90,12 @@ export default class extends Controller {
     const bank = banks.find(b => b.id === this.bank.id)
 
     if (bank) {
+      const oldAmount = bank.current
       bank.current = Math.min(bank.current + amount, bank.target)
+
+      // Track save date for streak (BUGFIX)
+      if (!bank.saveDates) bank.saveDates = []
+      bank.saveDates.push(new Date().toISOString())
 
       // Add transaction
       if (!bank.transactions) {
@@ -95,7 +105,9 @@ export default class extends Controller {
         sender: senderName,
         amount: amount,
         message: message,
-        timestamp: new Date().toISOString()
+        timestamp: new Date().toISOString(),
+        type: 'received', // Mark as received from external
+        read: false // For notifications
       })
 
       this.saveBanks(banks)
@@ -104,6 +116,49 @@ export default class extends Controller {
       this.sentAmountTarget.textContent = `¥${amount.toLocaleString()}`
       this.formTarget.classList.add('hidden')
       this.successTarget.classList.remove('hidden')
+
+      // Populate certificate
+      this.certificateSenderTarget.textContent = senderName
+      this.certificateAmountTarget.textContent = `¥${amount.toLocaleString()}`
+      this.certificateBankNameTarget.textContent = bank.name
+      this.certificateIconTarget.textContent = bank.icon
+      const date = new Date()
+      this.certificateDateTarget.textContent = date.toLocaleDateString('en-US', {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric'
+      })
+
+      // Trigger browser notification if permission granted
+      this.showBrowserNotification(senderName, amount, bank.name)
+    }
+  }
+
+  shareProof() {
+    const certificate = document.getElementById('certificate')
+
+    // Try Web Share API first (for mobile)
+    if (navigator.share) {
+      // For devices with share capability, guide them to screenshot
+      alert('📸 Please take a screenshot of the certificate above, then use your device\'s share button to send it!')
+    } else {
+      // Desktop: guide to screenshot
+      alert('📸 Please take a screenshot (Ctrl+Shift+S or Cmd+Shift+4) of the certificate above to save and share it!')
+    }
+
+    // Highlight certificate briefly
+    certificate.style.boxShadow = '0 0 30px rgba(147, 51, 234, 0.5)'
+    setTimeout(() => {
+      certificate.style.boxShadow = ''
+    }, 2000)
+  }
+
+  showBrowserNotification(sender, amount, bankName) {
+    if ("Notification" in window && Notification.permission === "granted") {
+      new Notification("💰 Money Received!", {
+        body: `${sender} sent you ¥${amount.toLocaleString()} for your ${bankName}!`,
+        icon: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='0.9em' font-size='90'>🐷</text></svg>"
+      })
     }
   }
 
